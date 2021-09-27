@@ -25,6 +25,8 @@
 ## Typescript vue
 > TODO
 
+## Vuex
+
 ## Production-Ready Pre-Compilation
 > TODO
 
