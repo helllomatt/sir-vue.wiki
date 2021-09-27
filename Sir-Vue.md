@@ -1,7 +1,6 @@
-# Sir Vue
 Vue Server Side Rendering library.
 
-## Objectives
+# Objectives
  - To be able to use a modern web framework and all of the bundling tools.
  - To generate the most bare minimum code needed for the page to work, and serve just that code out.
  - To be able to use server side rendering and context injection into the frontend
