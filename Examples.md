@@ -134,7 +134,95 @@ const server = app.listen(8080, () => {
 ```
 
 # Custom entry files
-> TODO
+If you want to make changes to one file, you are not required to make changes to *all* entry files. However, if you make changes to either the `server` or `client` entry files, you should make sure that Vue is happy with both of them, as they will need to match up once the browser hydrates.
+
+This is useful for adding things like `vuex` or other packages to run during the render process. In those cases, you most likely will be editing the `client` and `server` entry files.
+## Folder Structure
+```
+server/
+  entry-files/
+    app.js
+    client.js
+    server.js
+views/
+  Index.vue
+index.js
+template.html
+```
+
+## index.js
+```js
+const path = require('path');
+const app = require('express')();
+require('sir-vue').CreateRenderer({
+    app,
+    entryFiles: {
+        app: path.join(__dirname, 'server/entry-files/app.js'),
+        client: path.join(__dirname, 'server/entry-files/client.js'),
+        server: path.join(__dirname, 'server/entry-files/server.js'),
+    }
+});
+
+app.get('/', (req, res) => {
+    res.vue('Index.vue');
+});
+
+const server = app.listen(8080, () => {
+    const address = server.address();
+    console.log(`Listening on ${address.address}:${address.port}`);
+});
+```
+
+## views/Index.vue
+```vue
+<template>
+  Hello, world!
+</template>
+```
+
+## server/entry-files/app.js
+```js
+import { createSSRApp, h } from 'vue';
+import App from '{{vue-render-file}}';
+
+export function createApp(data = {}) {
+    const mergedData = Object.assign(App.data ? App.data() : {}, data);
+    App.data = () => (mergedData)
+
+    const app = createSSRApp({
+        render: () => h(App),
+    });
+
+    return { app };
+}
+```
+
+## server/entry-files/client.js
+```js
+let context = {}
+if (window.__INITIAL_STATE__) {
+    context = window.__INITIAL_STATE__;
+}
+
+import { createApp } from './app';
+const { app } = createApp(context);
+
+console.log(`Hello world I'm from the client entry file! You should see me in the browser console`);
+
+app.mount('#app');
+```
+
+## server/entry-files/server.js
+```js
+import { createApp } from './app';
+
+export default async (context) => {
+    const { app } = createApp(context);
+
+    console.log(`Hello world I'm from the server entry file! You should see me in the terminal`);
+    return app;
+};
+```
 
 # Pre-Compiling
 > TODO
