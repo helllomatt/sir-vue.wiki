@@ -225,7 +225,48 @@ export default async (context) => {
 ```
 
 # Pre-Compiling
-> TODO
+
+## Folder Structure
+```
+views/
+  Index.vue
+index.js
+```
+
+## index.js
+```js
+const app = require('express')();
+const renderer = require('sir-vue').CreateRenderer({
+    app,
+    productionMode: process.env.NODE_ENV === 'production'
+});
+
+app.get('/', (req, res) => {
+    res.vue('Index.vue');
+});
+
+if (process.env.precompile === '1') {
+    renderer.prerender();
+} else {
+    const server = app.listen(8080, () => {
+        const address = server.address();
+        console.log(`Listening on ${address.address}:${address.port}`);
+    });
+}
+```
+
+## Commands
+### Pre-Compiling Command
+This env variable can be whatever you want it to be. This is just an example.
+```bash
+$ precompile=1 node ./index.js
+```
+
+### Production Mode Command
+This env variable can be whatever you want it to be. As long as it sets the `productionMode` flad in the `CreateRenderer()` options.
+```bash
+$ NODE_ENV=production node ./index.js
+```
 
 # Custom file saving/handling
 > TODO
