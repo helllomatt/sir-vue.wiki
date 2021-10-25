@@ -274,8 +274,127 @@ $ NODE_ENV=production node ./index.js
 # Webpack customization
 > TODO
 
-## Tailwind Inclusion
-> TODO
+## LESS + Tailwind Inclusion
+Using a CSS preprocessor should be the same or similar enough to get the point. Including a CSS library like tailwind here is how you do that. The `postcss.config.js` and `tailwind.config.js` files are just default files.
+
+## Folder Structure
+```
+server/
+    entry-files/
+        app.js
+    loaders/
+        webpack.js
+styles/
+    main.less
+views/
+    Index.vue
+index.js
+postcss.config.js
+tailwind.config.js
+```
+
+## index.js
+```js
+const app = require('express')();
+require('sir-vue').CreateRenderer({
+    app,
+    webpack: require('./server/loaders/webpack'),
+    entryFiles: {
+        app: './server/entry-files/app.js'
+    }
+});
+
+app.get('/', (req, res) => {
+    res.vue('Index.vue');
+});
+
+const server = app.listen(8080, () => {
+    const address = server.address();
+    console.log(`Listening on ${address.address}:${address.port}`);
+});
+```
+
+## server/entry-files/app.js
+Add the 'main' css style file here so that it is automatically included with every page and there's no need to include it on a page-by-page case. Unfortunately, you have to recreate the entire file and cannot just add the import. Best thing to do is just lift it from the `src` and add to it.
+```js
+import { createSSRApp, h } from 'vue';
+import App from '{{vue-render-file}}';
+import '@styles/main.less';
+
+export function createApp(data = {}) {
+    const mergedData = Object.assign(App.data ? App.data() : {}, data);
+    App.data = () => (mergedData)
+
+    const app = createSSRApp({
+        render: () => h(App),
+    });
+
+    return { app };
+}
+```
+
+## server/loaders/webpack.js
+```js
+const path = require('path');
+
+// define aliases
+const aliases = {
+    '@styles': path.join(__dirname, '../../styles'),
+};
+
+// define module rules
+const moduleRules = {
+    module: {
+        rules: [
+            {
+                test: /\.less$/i,
+                use: [
+                    'vue-style-loader',
+                    'css-loader',
+                    'less-loader',
+                    'postcss-loader'
+                ]
+            },
+        ],
+    },
+};
+
+module.exports = {
+    server: {
+        ...moduleRules,
+        resolve: {
+            alias: aliases
+        }
+    },
+    client: {
+        ...moduleRules,
+        resolve: {
+            alias: aliases
+        }
+    }
+};
+```
+
+## views/Index.vue
+```vue
+<template>
+    <div class='global-greeting'>Hello, world!</div>
+    <div class='sub-greeting'>How are you?</div>
+</template>
+
+<script>
+export default {
+    name: 'Index'    
+};
+</script>
+
+<style lang='less'>
+.sub-greeting {
+    color: red;
+    @apply underline;
+}
+</style>
+```
 
 ## Typescript vue
 > TODO
