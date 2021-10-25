@@ -274,7 +274,7 @@ $ NODE_ENV=production node ./index.js
 # Webpack customization
 > TODO
 
-## LESS + Tailwind Inclusion
+# LESS + Tailwind Inclusion
 Using a CSS preprocessor should be the same or similar enough to get the point. Including a CSS library like tailwind here is how you do that. The `postcss.config.js` and `tailwind.config.js` files are just default files.
 
 ## Folder Structure
