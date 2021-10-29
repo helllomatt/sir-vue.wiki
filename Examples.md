@@ -275,7 +275,7 @@ $ NODE_ENV=production node ./index.js
 > TODO
 
 # LESS + Tailwind Inclusion
-Using a CSS preprocessor should be the same or similar enough to get the point. Including a CSS library like tailwind here is how you do that. The `postcss.config.js` and `tailwind.config.js` files are just default files.
+Using a CSS preprocessor should be the same or similar enough to get the point. Including a CSS library like tailwind here is how you do that. The `postcss.config.js` and `tailwind.config.js` files are just empty default files.
 
 ## Folder Structure
 ```
@@ -353,6 +353,9 @@ const moduleRules = {
                     'css-loader',
                     'less-loader',
                     'postcss-loader'
+                ],
+                exclude: [
+                    /\.(config|overrides|variables)$/,
                 ]
             },
         ],
@@ -396,13 +399,161 @@ export default {
 </style>
 ```
 
-## Typescript vue
+# Vuex
+Remember to install `vuex@next` in order to work with the latest Vue.
+## Folder Structure
+```
+server/
+  entry-files/
+    app.js
+views/
+  components/
+    Counter.vue
+  store/
+    index.js
+  Index.vue
+index.js
+```
+
+## index.js
+```js
+const app = require('express')();
+require('sir-vue').CreateRenderer({
+    app,
+    entryFiles: {
+        app: './server/entry-files/app.js',
+    }
+});
+
+app.get('/', (req, res) => {
+    res.vue('Index.vue', {
+        count: Math.floor(Math.random() * 10) + 1,
+    });
+});
+
+const server = app.listen(8080, () => {
+    const address = server.address();
+    console.log(`Listening on ${address.address}:${address.port}`);
+});
+```
+
+## server/entry-files/app.js
+`{{root}}` is a reserved pattern to get to the project root directory.
+
+```js
+import { createSSRApp, h } from 'vue';
+import store from '{{root}}/views/store';
+import App from '{{vue-render-file}}';
+
+export function createApp(data = {}) {
+    const app = createSSRApp({
+        render: () => h(App),
+    });
+
+    app.use(store)
+    store.replaceState(data);
+
+    return { app, store };
+}
+```
+
+## views/store/index.js
+```js
+import { createStore } from 'vuex'
+
+export default createStore({
+    state: {
+        count: 0,
+        name: 'World',
+    },
+    mutations: {
+        increment(state) {
+            state.count++
+        },
+        decrement(state) {
+            state.count--
+        }
+    },
+    actions: {
+        increment: ({ commit }) => commit('increment'),
+        decrement: ({ commit }) => commit('decrement'),
+    }
+})
+```
+
+## views/components/Counter.vue
+```vue
+<template>
+    <div>
+        <h2>Counter</h2>
+        <p>
+            <button @click="increment">Increment</button>
+            <span>{{ count }}</span>
+            <button @click="decrement">Decrement</button>
+        </p>
+    </div>
+</template>
+
+<script>
+export default {
+    name: 'Counter',
+    methods: {
+        increment: function () {
+            this.$store.commit('increment')
+        },
+        decrement: function () {
+            this.$store.commit('decrement')
+        }
+    },
+    computed: {
+        count: function () {
+            return this.$store.state.count
+        }
+    }
+}
+</script>
+```
+
+## views/Index.vue
+```vue
+<template>
+    <h1>Hello {{ name }}!</h1>
+    <div>Initial value: {{ initialValue }}</div>
+    <Counter />
+</template>
+
+<script>
+import Counter from './components/Counter.vue';
+
+export default {
+    name: 'Index',
+    components: {
+        Counter
+    },
+    data() {
+        return {
+            initialValue: null
+        };
+    },
+    mounted() {
+        this.initialValue = this.$store.state.count;
+    },
+    computed: {
+        name() {
+            return this.$store.state.name;
+        },
+        count() {
+            return this.$store.state.count;
+        }
+    }
+}
+</script>
+```
+
+# Typescript vue
 > TODO
 
-## Vuex
-> TODO
-
-## Production-Ready Pre-Compilation
+# Production-Ready Pre-Compilation
 > TODO
 
 # Modular Rendering
